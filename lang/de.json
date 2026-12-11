@@ -158,7 +158,8 @@
       "NotFound": "{item} wurde nicht gefunden – die Bindung wurde zurückgesetzt.",
       "NoToken": "Wähle zuerst deinen Token aus.",
       "NothingAway": "Deine gebundene Waffe ist schon bei dir.",
-      "NoneBound": "{feature}: Keine gebundene Waffe gefunden. Binde sie zuerst über das Merkmal (Waffe hineinziehen) oder per Rechtsklick → „Waffe binden (zurückrufbar)“."
+      "NoneBound": "{feature}: Keine gebundene Waffe gefunden. Binde sie zuerst über das Merkmal (Waffe hineinziehen) oder per Rechtsklick → „Waffe binden (zurückrufbar)“.",
+      "Choose": "Welche gebundene Waffe rufst du zurück? (Eine pro Bonusaktion)"
     }
   }
 }

@@ -158,15 +158,41 @@ function isRecallFeature(item) {
   return list.some(k => name.includes(k));
 }
 
+/** Ask which of several bound weapons to call back. Returns its key or null. */
+async function chooseWeapon(actor, away, featureName) {
+  const DialogV2 = foundry.applications.api.DialogV2;
+  const buttons = away.map(([key, e], i) => ({
+    action: key,
+    label: e?.name ?? "?",
+    icon: "fa-solid fa-hand-sparkles",
+    default: i === 0
+  }));
+  try {
+    return await DialogV2.wait({
+      window: { title: featureName, icon: "fa-solid fa-link" },
+      content: `<p>${L("Bound.Choose")}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${
+        away.map(([, e]) => `<img src="${e?.img ?? "icons/svg/sword.svg"}" width="36" height="36" alt="" title="${e?.name ?? ""}" style="border:0">`).join("")
+      }</div>`,
+      buttons,
+      rejectClose: false
+    });
+  } catch {
+    return null;
+  }
+}
+
 async function onUseActivity(activity) {
   const item = activity?.item;
   const actor = item?.actor;
   if ( !actor?.isOwner || !isRecallFeature(item) ) return;
   // The enchant activity itself is the bonding ritual, not a recall
   if ( activity.type === "enchant" ) return;
-  const away = Object.keys(actor.getFlag(MODULE_ID, "boundAway") ?? {});
-  if ( away.length ) {
-    for ( const key of away ) await recall(actor, key);
+  // One use = one weapon (bonus action). With several bound weapons away, the player picks one.
+  const away = Object.entries(actor.getFlag(MODULE_ID, "boundAway") ?? {});
+  if ( away.length === 1 ) return recall(actor, away[0][0]);
+  if ( away.length > 1 ) {
+    const key = await chooseWeapon(actor, away, item.name);
+    if ( key ) await recall(actor, key);
     return;
   }
   const hasBound = actor.items.some(i => boundOf(i));

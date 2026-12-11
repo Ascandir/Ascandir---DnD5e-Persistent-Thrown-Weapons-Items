@@ -158,7 +158,8 @@
       "NotFound": "{item} could not be found – the bond was reset.",
       "NoToken": "Select your token first.",
       "NothingAway": "Your bound weapon is already with you.",
-      "NoneBound": "{feature}: no bound weapon found. Bind one through the feature first (drag the weapon in) or right-click → 'Bind weapon (recallable)'."
+      "NoneBound": "{feature}: no bound weapon found. Bind one through the feature first (drag the weapon in) or right-click → 'Bind weapon (recallable)'.",
+      "Choose": "Which bound weapon do you call back? (One per bonus action)"
     }
   }
 }
