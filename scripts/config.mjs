@@ -34,6 +34,11 @@ export function registerSettings() {
   reg("autoDetectRange", Boolean, true);
   reg("excludeNames", String, "Dart, Wurfpfeil, Pfeil, Arrow, Bolzen, Bolt, Kugel, Bullet, Nadel, Needle");
 
+  // --- Darshyne's Automation Suite ---
+  reg("dasMode", String, "auto", {
+    choices: { auto: `${MODULE_ID}.DasMode.auto`, off: `${MODULE_ID}.DasMode.off` }
+  });
+
   // --- Treffer / Fehlwurf ---
   reg("stickOnHit", Boolean, true);
   reg("removeEmpty", Boolean, true);

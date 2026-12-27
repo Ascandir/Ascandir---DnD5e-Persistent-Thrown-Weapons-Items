@@ -55,8 +55,14 @@ function docCenter(tDoc) {
 }
 
 /** Find where a bound weapon is right now (GM side). Never on the owner itself. */
-function findBound(key, owner) {
-  const matches = data => boundOf(data)?.key === key;
+function findBound(key, owner, name) {
+  // By key; a dnd5e enchantment bond (Warbond) also by owner + name, in case a copy got a new id
+  const matches = data => {
+    const b = boundOf(data);
+    if ( !b ) return false;
+    if ( b.key === key ) return true;
+    return !!name && (b.via === "enchant") && (b.ownerUuid === owner.uuid) && (data.name === name);
+  };
   const isOwner = a => a && ((a === owner) || (a.uuid === owner.uuid) || (!a.isToken && (a.id === owner.id)));
 
   // 1. On a scene: lying on the ground, or stuck in / carried by an unlinked token
@@ -88,7 +94,7 @@ gmHandlers.recall = async ({ actorUuid, key, sceneId, tokenId }, userId) => {
   const user = game.users.get(userId);
   if ( !owner || !user || !owner.testUserPermission(user, "OWNER") ) return { ok: false, reason: "permission" };
 
-  const found = findBound(key, owner);
+  const found = findBound(key, owner, owner.getFlag(MODULE_ID, `boundAway.${key}`)?.name);
   if ( !found ) return { ok: false, reason: "notFound" };
 
   // Take it away from where it is
@@ -111,7 +117,11 @@ gmHandlers.recall = async ({ actorUuid, key, sceneId, tokenId }, userId) => {
     });
   }
 
-  await giveItem(owner, data);
+  const given = await giveItem(owner, data);
+  // Warbond / Pact: the weapon appears in the hand → equipped
+  if ( given && ("equipped" in (given.system ?? {})) && !given.system.equipped ) {
+    await given.update({ "system.equipped": true });
+  }
   if ( owner.getFlag(MODULE_ID, `boundAway.${key}`) ) await owner.unsetFlag(MODULE_ID, `boundAway.${key}`);
   const bonus = setting("recallBonusAction") ? L("Chat.BonusAction") : "";
   await chat(L("Chat.Recalled", { actor: ownerDoc?.name ?? owner.name, item: data.name }) + bonus);

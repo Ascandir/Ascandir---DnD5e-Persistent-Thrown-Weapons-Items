@@ -134,6 +134,10 @@
       "recallFeatureNames": {
         "Name": "Recall: features",
         "Hint": "Comma separated. Weapons carrying a dnd5e enchantment from a feature with one of these names (e.g. Warbond, Pact of the Blade) count as bound automatically. Using the feature calls them back."
+      },
+      "dasMode": {
+        "Name": "Work with DAS",
+        "Hint": "When DAS · Loot & Trade has thrown weapons on, DAS handles animation, lodging and landing. This module then adds pulling out, deleting at quantity 0, Warbond recall and the Combat HUD weapon set."
       }
     },
     "Dialog": {
@@ -160,6 +164,10 @@
       "NothingAway": "Your bound weapon is already with you.",
       "NoneBound": "{feature}: no bound weapon found. Bind one through the feature first (drag the weapon in) or right-click → 'Bind weapon (recallable)'.",
       "Choose": "Which bound weapon do you call back? (One per bonus action)"
+    },
+    "DasMode": {
+      "auto": "Automatic (DAS handles the throw when active)",
+      "off": "Off (this module does everything itself)"
     }
   }
 }

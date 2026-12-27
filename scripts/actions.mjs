@@ -6,6 +6,7 @@ import { requestGM, broadcast, gmHandlers, broadcastHandlers } from "./net.mjs";
 import { playThrow, planFlight } from "./anim.mjs";
 import { stuckIconAt, getStuckEntries } from "./overlay.mjs";
 import { recall } from "./recall.mjs";
+import { dasHandlesThrows, rememberThrown } from "./das.mjs";
 
 /** Item ids currently being used for a "pull out" attack (ignored by the throw hook). */
 const pullingItems = new Set();
@@ -50,7 +51,7 @@ async function consumeThrown(actor, itemId, quantityBefore) {
  * Keep the chat cards of this item working after it's deleted (e.g. the Damage button):
  * dnd5e falls back to an item snapshot stored in the message flag "dnd5e.item.data".
  */
-async function storeItemSnapshot(item) {
+export async function storeItemSnapshot(item) {
   const data = item.toObject();
   data.system.quantity = 1;
   const recent = game.messages.contents.slice(-30);
@@ -88,7 +89,13 @@ export async function onRollAttack(rolls, { subject } = {}) {
   // Only a real throw (attack mode "Thrown") flies. Out-of-reach attacks are switched to
   // "Thrown" before rolling (see onPreRollAttack), so the dice and chat card always match.
   const mode = roll.options?.attackMode ?? "";
-  if ( !mode.startsWith("thrown") ) return;
+  const das = dasHandlesThrows();
+  if ( !mode.startsWith("thrown") ) {
+    // With DAS, an attack on a target out of reach counts as a throw too (DAS lands the weapon then)
+    if ( !das || (item.system.attackType !== "melee") ) return;
+    const reach = item.system.range?.reach || canvas.dimensions.distance;
+    if ( tokenGapDistance(attacker, target) <= reach ) return;
+  }
 
   // Snapshot before dnd5e reduces the quantity
   const quantity = item.system.quantity ?? 1;
@@ -100,6 +107,9 @@ export async function onRollAttack(rolls, { subject } = {}) {
   const bound = boundOf(item);
   const returning = !!item.system.properties?.has("ret") || (!!bound && (setting("boundMode") === "auto"));
   const posted = waitForPost(item.uuid);
+
+  // DAS throws the weapon itself (animation, lodged, pile): we only add what it lacks
+  if ( das ) return dasThrow({ actor, item, quantity, hudSlots, bound, returning, posted });
 
   // Hit, miss or fumble? (players often can't see a foreign NPC's AC, so ask the GM)
   const hit = await isHit(roll, target);
@@ -151,6 +161,28 @@ export async function onRollAttack(rolls, { subject } = {}) {
     itemData, result, to, stuckAngle,
     rotationDeg: style === "straight" ? rotationDeg : Math.round(Math.random() * 360)
   }).catch(err => console.error(`${MODULE_ID} |`, err));
+}
+
+/** The throw with DAS: remember the slot and the bond, tell the GM so it can follow DAS's copy. */
+async function dasThrow({ actor, item, quantity, hudSlots, bound, returning, posted }) {
+  if ( item.system.properties?.has("ret") ) return; // a returning weapon: DAS leaves nothing behind
+  if ( !game.users.activeGM ) return ui.notifications.warn(L("Warn.NoGM"));
+  const returnAtOnce = returning;
+  if ( bound && !returnAtOnce ) {
+    const owner = (bound.ownerUuid && (await fromUuid(bound.ownerUuid))) || actor;
+    if ( owner?.isOwner ) await owner.setFlag(MODULE_ID, `boundAway.${bound.key}`, { name: item.name, img: item.img });
+  }
+  if ( !returnAtOnce ) await rememberThrown(actor, item, hudSlots);
+  await requestGM("dasThrow", {
+    actorUuid: actor.uuid, itemId: item.id, quantity, name: item.name, img: item.img,
+    bound: bound ? { key: bound.key, ownerUuid: bound.ownerUuid, via: bound.via ?? null } : null, returnAtOnce
+  }).catch(err => console.error(`${MODULE_ID} |`, err));
+  if ( returnAtOnce ) {
+    // dnd5e took one (no Returning property) – the bound weapon is back in hand at once
+    await posted;
+    const live = actor.items.get(item.id);
+    if ( live?.isOwner && ((live.system.quantity ?? 0) < quantity) ) await live.update({ "system.quantity": quantity });
+  }
 }
 
 /**

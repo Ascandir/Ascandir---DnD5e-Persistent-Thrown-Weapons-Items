@@ -2,6 +2,7 @@ import { MODULE_ID, L, setting, registerSettings, isEligibleWeapon, rememberActi
 import { registerSocket } from "./net.mjs";
 import { registerOverlayHooks, refreshAllHighlights } from "./overlay.mjs";
 import { registerRecall } from "./recall.mjs";
+import { registerDas } from "./das.mjs";
 import { onRollAttack, onPreRollAttack, onPostRollAttack, onDeleteItem, registerInput, onRenderChatMessage } from "./actions.mjs";
 
 Hooks.once("init", () => {
@@ -44,6 +45,7 @@ Hooks.once("setup", () => {
   patchAttackModes();
   registerOverlayHooks();
   registerRecall();
+  registerDas();
   globalThis.aptwRefreshHighlights = refreshAllHighlights;
 });
 

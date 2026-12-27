@@ -134,6 +134,10 @@
       "recallFeatureNames": {
         "Name": "Zurückrufen: Merkmale",
         "Hint": "Kommagetrennt. Waffen mit einer dnd5e-Verzauberung aus einem Merkmal mit diesem Namen (z. B. Warbond, Pakt der Klinge) gelten automatisch als gebunden. Benutzt der Charakter das Merkmal, kehren sie zurück."
+      },
+      "dasMode": {
+        "Name": "Zusammenspiel mit DAS",
+        "Hint": "Ist DAS · Loot & Trade mit „Wurfwaffen“ aktiv, übernimmt DAS Animation, Steckenbleiben und Liegenbleiben. Dieses Modul ergänzt dann Herausziehen, Löschen bei Anzahl 0, Warbond-Zurückrufen und das Waffenset im Combat HUD."
       }
     },
     "Dialog": {
@@ -160,6 +164,10 @@
       "NothingAway": "Deine gebundene Waffe ist schon bei dir.",
       "NoneBound": "{feature}: Keine gebundene Waffe gefunden. Binde sie zuerst über das Merkmal (Waffe hineinziehen) oder per Rechtsklick → „Waffe binden (zurückrufbar)“.",
       "Choose": "Welche gebundene Waffe rufst du zurück? (Eine pro Bonusaktion)"
+    },
+    "DasMode": {
+      "auto": "Automatisch (DAS übernimmt den Wurf, wenn aktiv)",
+      "off": "Aus (dieses Modul macht alles selbst)"
     }
   }
 }
