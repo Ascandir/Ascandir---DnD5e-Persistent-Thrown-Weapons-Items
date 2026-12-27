@@ -6,7 +6,7 @@ import { requestGM, broadcast, gmHandlers, broadcastHandlers } from "./net.mjs";
 import { playThrow, planFlight } from "./anim.mjs";
 import { stuckIconAt, getStuckEntries } from "./overlay.mjs";
 import { recall } from "./recall.mjs";
-import { dasHandlesThrows, rememberThrown } from "./das.mjs";
+import { dasHandlesThrows, dasCoreRuns, rememberThrown } from "./das.mjs";
 
 /** Item ids currently being used for a "pull out" attack (ignored by the throw hook). */
 const pullingItems = new Set();
@@ -582,7 +582,9 @@ async function pullOut(targetToken, itemId) {
 
   const hit = await isHit(roll, targetToken);
 
-  if ( hit && !setting("pullAutoDamage") ) {
+  if ( hit && dasCoreRuns() ) {
+    // DAS · Core resolves the attack card itself (damage roll, applying, GM approval) – rolling here would do it twice
+  } else if ( hit && !setting("pullAutoDamage") ) {
     // No automation: only a chat card with a damage button, rolled when someone clicks it
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: remover.actor, token: remover.document }),

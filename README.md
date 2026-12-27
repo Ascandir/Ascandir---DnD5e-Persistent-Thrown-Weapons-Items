@@ -24,7 +24,7 @@ Geworfene Waffen verschwinden nicht mehr einfach:
 ## Zusammenspiel mit anderen Modulen
 
 - **Darshyne's Automation Suite (DAS):** Ist DAS · Loot & Trade mit „Wurfwaffen“ aktiv, übernimmt DAS den Wurf: Animation, Steckenbleiben im Ziel und Liegenbleiben als DAS-Haufen. Dieses Modul schaltet dann seine eigene Animation und seine Bodenwaffen ab und ergänzt nur, was DAS fehlt:
-  - Steckt die Waffe im Gegner, sieht man sie am Token und kann sie per Doppelklick **herausziehen** (als Angriff mit Schaden).
+  - Steckt die Waffe im Gegner, sieht man sie am Token und kann sie per Doppelklick **herausziehen**. Das ist ein Angriff, den DAS wie jeden anderen Angriff auswertet (Schaden und Anwenden nach euren DAS-Regeln); die Einstellung „Schaden automatisch abziehen“ dieses Moduls greift dann nicht.
   - Die geworfene Waffe wird beim Werfer **gelöscht, sobald die Anzahl 0 ist** (erst nachdem DAS seine Kopie angelegt hat).
   - **Gebundene Waffen** (Warbond, Pakt der Klinge …) behalten ihre Bindung im Gegner und im DAS-Haufen. Das Zurückrufen holt sie, **rüstet sie direkt aus** und legt sie zurück in ihr Waffenset im Ascandir Combat HUD (auch nach dem Aufheben aus einem DAS-Haufen).
   - Einstellung „Zusammenspiel mit DAS“: Automatisch (Standard) oder Aus.

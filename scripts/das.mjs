@@ -25,6 +25,13 @@ export function dasHandlesThrows() {
   try { return game.settings.get(DAS_LOOT, "thrownWeapons") !== false; } catch { return true; }
 }
 
+/** Does DAS · Core run the combat loop (it resolves every attack itself: hit, damage, applying)? */
+export function dasCoreRuns() {
+  let mode = "auto";
+  try { mode = setting("dasMode") ?? "auto"; } catch {}
+  return (mode !== "off") && !!game.modules.get(DAS_CORE)?.active;
+}
+
 const isActiveGM = () => game.users.activeGM?.isSelf === true;
 
 /** A DAS pile (its store actor), not a creature. */
