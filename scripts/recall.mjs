@@ -1,6 +1,7 @@
 import { MODULE_ID, L, setting, styleFor, isEligibleWeapon, tokenForActor, singleItemData, boundOf } from "./config.mjs";
 import { requestGM, broadcast, gmHandlers } from "./net.mjs";
 import { giveItem, takeOne, chat } from "./actions.mjs";
+import { isPileStore, dasPileOf, clearDasPile } from "./das.mjs";
 
 /* ============================================ */
 /*  Binding (item context menu)                 */
@@ -99,20 +100,26 @@ gmHandlers.recall = async ({ actorUuid, key, sceneId, tokenId }, userId) => {
 
   // Take it away from where it is
   let data;
+  let from = found.tDoc ? docCenter(found.tDoc) : null;
+  let fromScene = found.scene?.id ?? null;
   if ( found.kind === "ground" ) {
     data = foundry.utils.deepClone(found.itemData);
     await found.tDoc.delete();
   } else {
     data = singleItemData(found.item);
     if ( found.tDoc?.getFlag(MODULE_ID, `stuck.${found.item.id}`) ) await found.tDoc.unsetFlag(MODULE_ID, `stuck.${found.item.id}`);
+    const pile = isPileStore(found.actor) ? dasPileOf(found.actor) : null;
+    if ( pile?.center ) { from = pile.center; fromScene = pile.scene.id; }
     await takeOne(found.actor, found.item);
+    // Out of a DAS pile: an emptied pile disappears
+    if ( pile ) await clearDasPile(found.actor).catch(err => console.warn(`${MODULE_ID} | DAS pile`, err));
   }
 
   // Fly back into the hand (only when both are on the scene the owner is on)
   const ownerDoc = sceneId && tokenId ? game.scenes.get(sceneId)?.tokens.get(tokenId) : null;
-  if ( ownerDoc && found.tDoc && (found.scene?.id === sceneId) ) {
+  if ( ownerDoc && from && (fromScene === sceneId) ) {
     await broadcast("animate", {
-      sceneId, from: docCenter(found.tDoc), to: docCenter(ownerDoc),
+      sceneId, from, to: docCenter(ownerDoc),
       img: data.img, style: styleFor({ name: data.name }), result: "recall", returning: false
     });
   }

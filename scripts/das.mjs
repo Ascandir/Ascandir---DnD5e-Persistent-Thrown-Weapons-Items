@@ -34,8 +34,42 @@ export function dasCoreRuns() {
 
 const isActiveGM = () => game.users.activeGM?.isSelf === true;
 
+/** The DAS pile (region on a scene) a store actor belongs to, with its center: { region, scene, center } or null. */
+export function dasPileOf(store) {
+  let uuid = null;
+  try { uuid = store?.getFlag?.(DAS_LOOT, "containerOf"); } catch { uuid = null; }
+  if ( !uuid ) return null;
+  const behavior = fromUuidSync(uuid, { strict: false });
+  const region = behavior?.parent;
+  const pile = region?.getFlag?.(DAS_LOOT, "pile");
+  if ( !pile ) return null;
+  const scene = region.parent;
+  const tile = pile.tile ? scene?.tiles.get(pile.tile) : null;
+  const center = tile ? { x: tile.x + (tile.width / 2), y: tile.y + (tile.height / 2) } : null;
+  return { region, scene, center, pile };
+}
+
+/**
+ * After something was taken out of a DAS pile (active GM): an emptied pile goes away (region + tile, like DAS's own
+ * clearIfEmpty); otherwise its picture follows what is left. An encounter chest stays as it is.
+ */
+export async function clearDasPile(store) {
+  const info = dasPileOf(store);
+  if ( !info || info.pile.encounter ) return;
+  const coins = Object.values(store.system?.currency ?? {}).some(v => Number(v) > 0);
+  if ( store.items.size || coins ) {
+    const tile = info.pile.tile ? info.scene.tiles.get(info.pile.tile) : null;
+    if ( tile && (store.items.size === 1) ) {
+      const img = store.items.contents[0].img;
+      if ( img && (tile.texture.src !== img) ) await tile.update({ "texture.src": img });
+    }
+    return;
+  }
+  await info.region.delete({ dloTrapAsk: false });
+}
+
 /** A DAS pile (its store actor), not a creature. */
-function isPileStore(actor) {
+export function isPileStore(actor) {
   try { return !!actor?.getFlag?.(DAS_LOOT, "containerOf"); } catch { return false; }
 }
 
